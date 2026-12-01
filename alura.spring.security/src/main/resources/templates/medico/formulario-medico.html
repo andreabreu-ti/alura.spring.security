@@ -15,7 +15,9 @@
 
                 <form method="post" action="#" th:action="@{/medicos}" th:object="${dados}">
                     <input type="hidden" name="id" th:field="*{id}">
-
+    				<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                    
+                    <!-- código omitido -->
                     <div class="form-group">
                         <label for="nome">Nome:</label>
                         <input id="nome" name="nome" th:field="*{nome}" required>
