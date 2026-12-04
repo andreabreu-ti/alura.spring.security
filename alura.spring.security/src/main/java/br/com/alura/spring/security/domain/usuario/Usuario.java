@@ -18,7 +18,7 @@ import jakarta.persistence.Table;
 public class Usuario implements UserDetails {
 
 	private static final long serialVersionUID = 1L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -28,19 +28,23 @@ public class Usuario implements UserDetails {
 
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
-	    return Collections.emptyList();
+		return Collections.emptyList();
 	}
 
 	@Override
 	public @Nullable String getPassword() {
-		
+
 		return senha;
 	}
 
 	@Override
 	public String getUsername() {
-		
+
 		return email;
+	}
+
+	public String getNome() {
+		return nome;
 	}
 
 }
