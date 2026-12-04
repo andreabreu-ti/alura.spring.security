@@ -7,47 +7,55 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import br.com.alura.spring.security.domain.RegraDeNegocioException;
+import br.com.alura.spring.security.domain.usuario.UsuarioService;
 import jakarta.transaction.Transactional;
 
 @Service
 public class MedicoService {
 
-    private final MedicoRepository repository;
+	private final MedicoRepository repository;
 
-    public MedicoService(MedicoRepository repository) {
-        this.repository = repository;
-    }
+	private final UsuarioService usuarioService;
 
-    public Page<DadosListagemMedico> listar(Pageable paginacao) {
-        return repository.findAll(paginacao).map(DadosListagemMedico::new);
-    }
+	public MedicoService(MedicoRepository repository, UsuarioService usuarioService) {
+		this.repository = repository;
+		this.usuarioService = usuarioService;
+	}
 
-    @Transactional
-    public void cadastrar(DadosCadastroMedico dados) {
-        if (repository.isJaCadastrado(dados.email(), dados.crm(), dados.id())) {
-            throw new RegraDeNegocioException("E-mail ou CRM já cadastrado para outro médico!");
-        }
+	public Page<DadosListagemMedico> listar(Pageable paginacao) {
+		return repository.findAll(paginacao).map(DadosListagemMedico::new);
+	}
 
-        if (dados.id() == null) {
-            repository.save(new Medico(dados));
-        } else {
-            var medico = repository.findById(dados.id()).orElseThrow();
-            medico.atualizarDados(dados);
-        }
-    }
+	@Transactional
+	public void cadastrar(DadosCadastroMedico dados) {
+		if (repository.isJaCadastrado(dados.email(), dados.crm(), dados.id())) {
+			throw new RegraDeNegocioException("E-mail ou CRM já cadastrado para outro médico!");
+		}
 
-    public DadosCadastroMedico carregarPorId(Long id) {
-        var medico = repository.findById(id).orElseThrow();
-        return new DadosCadastroMedico(medico.getId(), medico.getNome(), medico.getEmail(), medico.getTelefone(), medico.getCrm(), medico.getEspecialidade());
-    }
+		if (dados.id() == null) {
+			repository.save(new Medico(dados));
+			
+			usuarioService.salvarUsurio(dados.nome(), dados.email(), dados.crm());
+			
+		} else {
+			var medico = repository.findById(dados.id()).orElseThrow();
+			medico.atualizarDados(dados);
+		}
+	}
 
-    @Transactional
-    public void excluir(Long id) {
-        repository.deleteById(id);
-    }
+	public DadosCadastroMedico carregarPorId(Long id) {
+		var medico = repository.findById(id).orElseThrow();
+		return new DadosCadastroMedico(medico.getId(), medico.getNome(), medico.getEmail(), medico.getTelefone(),
+				medico.getCrm(), medico.getEspecialidade());
+	}
 
-    public List<DadosListagemMedico> listarPorEspecialidade(Especialidade especialidade) {
-        return repository.findByEspecialidade(especialidade).stream().map(DadosListagemMedico::new).toList();
-    }
+	@Transactional
+	public void excluir(Long id) {
+		repository.deleteById(id);
+	}
+
+	public List<DadosListagemMedico> listarPorEspecialidade(Especialidade especialidade) {
+		return repository.findByEspecialidade(especialidade).stream().map(DadosListagemMedico::new).toList();
+	}
 
 }
